@@ -116,6 +116,65 @@ styling of its own on purpose.
 
 ---
 
+## Share button
+
+```
+[adams_pwa_share_button]
+```
+
+Attributes: `text` (default "Share"), `class` (extra CSS classes), `copied`
+(confirmation text after a clipboard copy, default "Link copied").
+
+An installed PWA has no address bar, so a visitor running the site as an app
+has no browser-provided way to share the page they are on. This button fills
+that gap by handing the page to the operating system's own share sheet via
+`navigator.share()`.
+
+It is deliberately invisible in an ordinary browser tab, where the address bar
+already does this job. The button renders hidden and is revealed only when the
+app is running in `standalone` or `minimal-ui` display mode (or iOS Safari's
+`navigator.standalone`) **and** a share path actually exists. Where
+`navigator.share` is missing but the clipboard API is available, clicking
+copies the link and briefly swaps the label for the confirmation text. Where
+neither exists, nothing is ever revealed.
+
+The shared URL is the page's **canonical** URL, resolved server-side and
+written into `data-share-url`, never `location.href`. An installed app launches
+at `start_url`, which usually carries a source parameter, so sharing the live
+location would push install-private and campaign parameters out to whoever
+receives the link.
+
+Style `.adams-pwa-share-button` from your theme.
+
+---
+
+## Calling the buttons from a template
+
+Both buttons expose a public static `render()` as their canonical entry point.
+The shortcodes are thin wrappers over the same method, so there is one
+implementation behind two entry points and no reason for a theme to reach a
+button through `do_shortcode()`.
+
+```php
+use AdamsPWAToolkit\Adams_PWA_Share_UI;
+
+if ( method_exists( 'AdamsPWAToolkit\Adams_PWA_Share_UI', 'render' ) ) :
+	echo Adams_PWA_Share_UI::render();
+endif;
+```
+
+`render()` returns the markup string; echoing is the caller's job. It is safe
+to call unconditionally: it returns an empty string when the button should not
+exist, and enqueues its own script and style when it should, so a caller never
+duplicates the feature detection or has to remember an enqueue. Guard on
+`method_exists()` so a deactivated plugin degrades to nothing rather than a
+fatal.
+
+`Adams_PWA_Install_UI::render()` follows the same shape and accepts `text` and
+`class`.
+
+---
+
 ## Hooks
 
 ### Filters
@@ -126,6 +185,9 @@ styling of its own on purpose.
 | `adams_pwa_settings_defaults` | array | Pre-seed defaults before a site's first save |
 | `adams_pwa_head_output` | string | Last-chance filter on the emitted head markup |
 | `adams_pwa_install_ui_enabled` | bool | Suppress the install button for a request, for example on checkout |
+| `adams_pwa_share_ui_enabled` | bool | Suppress the share button for a request |
+| `adams_pwa_share_url` | string | The canonical URL handed to the share sheet |
+| `adams_pwa_share_title` | string | The title handed to the share sheet |
 | `adams_pwa_ios_status_bar_style` | string | iOS status bar style |
 
 ### Actions
@@ -141,6 +203,7 @@ styling of its own on purpose.
 |---|---|
 | `adams-pwa:install-available` | The browser has offered an install prompt |
 | `adams-pwa:installed` | The app was installed |
+| `adams-pwa:share-available` | The share button has been revealed inside an installed app |
 
 ---
 
@@ -155,8 +218,10 @@ every browser install pipeline assumes.
 
 ## Roadmap
 
-- **Phase 1 (this release):** dynamic manifest, head output, settings screen,
-  install-button shortcode.
+- **Phase 1:** dynamic manifest, head output, settings screen, install-button
+  shortcode.
+- **1.1 (this release):** share button for installed apps, plus a public static
+  `render()` on both button classes so a theme can call them directly.
 - **Phase 2:** service worker with a network-first HTML strategy, offline
   fallback page, versioned cache invalidation.
 - **Phase 3:** full install UI: floating banner, dismiss and defer handling, iOS
