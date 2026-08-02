@@ -20,6 +20,7 @@ require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-settings.php';
 require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-manifest.php';
 require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-head.php';
 require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-install-ui.php';
+require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-share-ui.php';
 require_once ADAMS_PWA_PATH . 'includes/class-adams-pwa-settings-page.php';
 
 /**
@@ -56,6 +57,13 @@ class Adams_PWA_Toolkit {
 	private $install_ui;
 
 	/**
+	 * Share UI.
+	 *
+	 * @var Adams_PWA_Share_UI
+	 */
+	private $share_ui;
+
+	/**
 	 * Admin settings screen.
 	 *
 	 * @var Adams_PWA_Settings_Page
@@ -82,11 +90,13 @@ class Adams_PWA_Toolkit {
 		$this->manifest      = new Adams_PWA_Manifest();
 		$this->head          = new Adams_PWA_Head();
 		$this->install_ui    = new Adams_PWA_Install_UI();
+		$this->share_ui      = new Adams_PWA_Share_UI();
 		$this->settings_page = new Adams_PWA_Settings_Page();
 
 		$this->manifest->register();
 		$this->head->register();
 		$this->install_ui->register();
+		$this->share_ui->register();
 		$this->settings_page->register();
 
 		add_action( 'init', [ $this, 'load_textdomain' ] );

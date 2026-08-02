@@ -3,7 +3,7 @@
  * Plugin Name: Adams PWA Toolkit
  * Plugin URI:  https://github.com/xxHiPowerxx
  * Description: Turn any WordPress site into an installable Progressive Web App. Serves a web app manifest dynamically (no generated files, nothing to drift), emits the install-related head tags, and ships an install-button shortcode. Zero dependencies, portable across sites.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      Ricky Adams
  * Author URI:  https://rickyradams.com
  * License:     GPL-2.0+
@@ -22,7 +22,7 @@ if ( ! defined( 'WPINC' ) ) :
 endif;
 
 // Define plugin constants.
-define( 'ADAMS_PWA_VERSION',  '1.0.0' );
+define( 'ADAMS_PWA_VERSION',  '1.1.0' );
 define( 'ADAMS_PWA_PATH',     plugin_dir_path( __FILE__ ) );
 define( 'ADAMS_PWA_URI',      plugin_dir_url( __FILE__ ) );
 define( 'ADAMS_PWA_BASENAME', plugin_basename( __FILE__ ) );

@@ -54,10 +54,24 @@ class Adams_PWA_Install_UI {
 	/**
 	 * Register the shortcode.
 	 *
+	 * Thin wrapper over render(). The shortcode is a content-editor
+	 * affordance; render() is the canonical entry point that a theme calls
+	 * directly, without string-parsing its way through do_shortcode().
+	 *
 	 * @return void
 	 */
 	public function add_shortcode() {
-		add_shortcode( self::SHORTCODE, [ $this, 'render' ] );
+		add_shortcode( self::SHORTCODE, [ __CLASS__, 'shortcode' ] );
+	}
+
+	/**
+	 * Shortcode handler.
+	 *
+	 * @param  array $atts Shortcode attributes.
+	 * @return string Button markup, or an empty string when suppressed.
+	 */
+	public static function shortcode( $atts ) {
+		return self::render( is_array( $atts ) ? $atts : [] );
 	}
 
 	/**
@@ -91,10 +105,22 @@ class Adams_PWA_Install_UI {
 	/**
 	 * Render the install button.
 	 *
-	 * @param  array $atts Shortcode attributes.
+	 * Canonical entry point. Safe to call unconditionally from anywhere in a
+	 * template: it returns an empty string when the button should not exist,
+	 * and it enqueues its own assets when it should, so no caller ever needs
+	 * to remember an enqueue.
+	 *
+	 * Echo is the caller's job.
+	 *
+	 * @param  array $args {
+	 *     Optional. Rendering arguments.
+	 *
+	 *     @type string $text  Visible button label.
+	 *     @type string $class Extra class names for the button.
+	 * }
 	 * @return string Button markup, or an empty string when suppressed.
 	 */
-	public function render( $atts ) {
+	public static function render( array $args = [] ) {
 		/**
 		 * Filter whether install UI may render for this request.
 		 *
@@ -106,16 +132,15 @@ class Adams_PWA_Install_UI {
 			return '';
 		endif;
 
-		$atts = shortcode_atts(
+		$args = wp_parse_args(
+			$args,
 			[
 				'text'  => Adams_PWA_Settings::get( 'install_button_text' ),
 				'class' => '',
-			],
-			$atts,
-			self::SHORTCODE
+			]
 		);
 
-		$text = trim( (string) $atts['text'] );
+		$text = trim( (string) $args['text'] );
 
 		if ( '' === $text ) :
 			$text = __( 'Install App', 'adams-pwa-toolkit' );
@@ -124,7 +149,7 @@ class Adams_PWA_Install_UI {
 		wp_enqueue_script( self::HANDLE );
 		wp_enqueue_style( self::HANDLE );
 
-		$classes = trim( 'adams-pwa-install-button ' . sanitize_text_field( $atts['class'] ) );
+		$classes = trim( 'adams-pwa-install-button ' . sanitize_text_field( (string) $args['class'] ) );
 
 		return sprintf(
 			'<button type="button" class="%1$s" data-adams-pwa-install hidden>%2$s</button>',
