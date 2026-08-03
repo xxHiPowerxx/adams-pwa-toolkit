@@ -128,6 +128,9 @@ class Adams_PWA_Share_UI {
 	 *     @type string $text    Visible button label. Default "Share".
 	 *     @type string $class   Extra class names for the button.
 	 *     @type string $copied  Confirmation text shown after a clipboard copy.
+	 *     @type bool   $icon    Render as an icon rather than a text button.
+	 *                           The label is still emitted, visually hidden, so
+	 *                           the accessible name is unchanged. Default false.
 	 * }
 	 * @return string Button markup, or an empty string when suppressed.
 	 */
@@ -152,6 +155,7 @@ class Adams_PWA_Share_UI {
 				'text'   => __( 'Share', 'adams-pwa-toolkit' ),
 				'class'  => '',
 				'copied' => __( 'Link copied', 'adams-pwa-toolkit' ),
+				'icon'   => false,
 			]
 		);
 
@@ -170,16 +174,67 @@ class Adams_PWA_Share_UI {
 		wp_enqueue_script( self::HANDLE );
 		wp_enqueue_style( self::HANDLE );
 
-		$classes = trim( 'adams-pwa-share-button ' . sanitize_text_field( (string) $args['class'] ) );
+		$icon = ! empty( $args['icon'] );
+
+		$classes = 'adams-pwa-share-button';
+
+		if ( $icon ) :
+			$classes .= ' adams-pwa-share-button--icon';
+		endif;
+
+		$classes = trim( $classes . ' ' . sanitize_text_field( (string) $args['class'] ) );
+
+		// In icon mode the label is still emitted, just visually hidden, so the
+		// button keeps a real accessible name for screen readers rather than
+		// becoming an unlabelled glyph. aria-label is added too, because the
+		// label element doubles as the clipboard confirmation target and its
+		// text content changes at runtime.
+		$label = $icon
+			? sprintf(
+				'%1$s<span class="adams-pwa-share-button__label adams-pwa-share-button__label--sr">%2$s</span>',
+				self::icon_svg(),
+				esc_html( $text )
+			)
+			: sprintf(
+				'<span class="adams-pwa-share-button__label">%1$s</span>',
+				esc_html( $text )
+			);
 
 		return sprintf(
-			'<button type="button" class="%1$s" data-adams-pwa-share data-share-url="%2$s" data-share-title="%3$s" data-copied-text="%4$s" hidden><span class="adams-pwa-share-button__label">%5$s</span></button>',
+			'<button type="button" class="%1$s" data-adams-pwa-share data-share-url="%2$s" data-share-title="%3$s" data-copied-text="%4$s"%5$s hidden>%6$s</button>',
 			esc_attr( $classes ),
 			esc_url( $share_url ),
 			esc_attr( self::share_title() ),
 			esc_attr( (string) $args['copied'] ),
-			esc_html( $text )
+			$icon ? ' aria-label="' . esc_attr( $text ) . '"' : '',
+			$label
 		);
+	}
+
+	/**
+	 * The share glyph, inline.
+	 *
+	 * Inline SVG rather than an icon-font class on purpose: this plugin is
+	 * meant to drop onto any site, and a font-class dependency it cannot
+	 * guarantee would render an empty box wherever that font is absent, which
+	 * is the invisible-control failure the button already exists to avoid. A
+	 * consuming theme that does have an icon font can still pass its own
+	 * markup through the `text` argument in non-icon mode.
+	 *
+	 * `currentColor` so the glyph inherits whatever the theme colors the
+	 * button, and aria-hidden because the accessible name lives on the
+	 * visually-hidden label beside it.
+	 *
+	 * @return string SVG markup.
+	 */
+	protected static function icon_svg() {
+		return '<svg class="adams-pwa-share-button__icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+			. '<circle cx="18" cy="5" r="3"></circle>'
+			. '<circle cx="6" cy="12" r="3"></circle>'
+			. '<circle cx="18" cy="19" r="3"></circle>'
+			. '<line x1="8.6" y1="10.5" x2="15.4" y2="6.5"></line>'
+			. '<line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>'
+			. '</svg>';
 	}
 
 	/**

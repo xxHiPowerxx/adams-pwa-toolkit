@@ -72,7 +72,12 @@
 	}
 
 	/**
-	 * Briefly swap a button's label for its confirmation text.
+	 * Briefly confirm that the link was copied.
+	 *
+	 * The label text is swapped either way, which covers screen readers in
+	 * both modes. In icon mode that label is visually hidden, so the only
+	 * SEEN feedback is the is-copied class the consuming theme styles; the
+	 * class is therefore not optional decoration, it is the confirmation.
 	 *
 	 * @param {Element} button The button element.
 	 */
@@ -80,19 +85,21 @@
 		var label = button.querySelector( '.adams-pwa-share-button__label' );
 		var copied = button.getAttribute( 'data-copied-text' );
 
-		if ( ! label || ! copied ) {
-			return;
-		}
-
-		if ( ! button.hasAttribute( 'data-original-text' ) ) {
-			button.setAttribute( 'data-original-text', label.textContent );
-		}
-
-		label.textContent = copied;
 		button.classList.add( 'is-copied' );
 
+		if ( label && copied ) {
+			if ( ! button.hasAttribute( 'data-original-text' ) ) {
+				button.setAttribute( 'data-original-text', label.textContent );
+			}
+
+			label.textContent = copied;
+		}
+
 		window.setTimeout( function () {
-			label.textContent = button.getAttribute( 'data-original-text' );
+			if ( label && button.hasAttribute( 'data-original-text' ) ) {
+				label.textContent = button.getAttribute( 'data-original-text' );
+			}
+
 			button.classList.remove( 'is-copied' );
 		}, CONFIRM_MS );
 	}
